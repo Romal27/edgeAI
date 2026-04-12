@@ -1,0 +1,10 @@
+
+requirements-pc
+# ══════════════════════════════════════════════════════════════════
+#  PC Development — Windows / macOS / Linux
+#  Install: pip install -r requirements-pc.txt
+# ══════════════════════════════════════════════════════════════════
+ultralytics>=8.0.0          # YOLOv8 training & ONNX export
+onnxruntime>=1.17.0         # ONNX inference (CPU)
+opencv-python>=4.9.0        # Camera capture & visualisation
+numpy>=1.26.0               # Array processing
