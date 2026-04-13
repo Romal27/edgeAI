@@ -36,7 +36,7 @@ import logging
 # ───────────────────────────────────────────────────────────────────
 # CONFIGURATION  ← Tune these values; copy finals to the Pi script
 # ───────────────────────────────────────────────────────────────────
-MODEL_PATH        = "yolov8n-pose.onnx"  # must be in the same folder
+MODEL_PATH        = "../models/yolov8n-pose.onnx"  # must be in the same folder
 CAMERA_INDEX      = 0                     # 0 = first webcam on your PC
 INPUT_SIZE        = (640, 640)
 

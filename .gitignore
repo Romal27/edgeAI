@@ -1,1 +1,3 @@
-data/
+data/slp_dataset/
+data/custom_annotations/
+!.gitignore
