@@ -8,7 +8,7 @@ app = Flask(__name__)
 
 # ── AWS IoT Config ──────────────────────────────────────────────
 ENDPOINT   = "a3s1u7kb0b5mbc-ats.iot.ap-southeast-1.amazonaws.com"
-CLIENT_ID  = "edgeai-pi-001"
+CLIENT_ID   = "EdgeAI-RaspberryPi"
 CERT_PATH  = os.path.join(os.path.dirname(__file__), "../../certs/db20f2ac4f1cc615105c6a7d65fe75f66558ac2b99f911f289ef746bfd0cbcf6-certificate.pem.crt")
 KEY_PATH   = os.path.join(os.path.dirname(__file__), "../../certs/db20f2ac4f1cc615105c6a7d65fe75f66558ac2b99f911f289ef746bfd0cbcf6-private.pem.key")
 CA_PATH    = os.path.join(os.path.dirname(__file__), "../../certs/AmazonRootCA1.pem")
