@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Edge AI Patient Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-label="EdgeAI Logo">
+        <circle cx="16" cy="16" r="14" stroke="#4f98a3" stroke-width="2"/>
+        <circle cx="16" cy="16" r="5" fill="#4f98a3"/>
+        <line x1="16" y1="2" x2="16" y2="8" stroke="#4f98a3" stroke-width="2"/>
+        <line x1="16" y1="24" x2="16" y2="30" stroke="#4f98a3" stroke-width="2"/>
+        <line x1="2" y1="16" x2="8" y2="16" stroke="#4f98a3" stroke-width="2"/>
+        <line x1="24" y1="16" x2="30" y2="16" stroke="#4f98a3" stroke-width="2"/>
+      </svg>
+      <span class="brand">Edge AI Monitor</span>
+    </div>
+    <div class="header-right">
+      <span id="clock">--:--:--</span>
+      <span class="status-badge" id="system-status">● LIVE</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- KPI Row -->
+    <section class="kpi-row">
+      <div class="kpi-card" id="kpi-posture">
+        <span class="kpi-label">Current Posture</span>
+        <span class="kpi-value" id="posture-value">--</span>
+        <span class="kpi-sub" id="confidence-value">Confidence: --</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Body Temperature</span>
+        <span class="kpi-value" id="body-temp-value">--°C</span>
+        <span class="kpi-sub" id="temp-status">Normal</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Room Temperature</span>
+        <span class="kpi-value" id="room-temp-value">--°C</span>
+        <span class="kpi-sub" id="humidity-value">Humidity: --%</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">PIR Motion</span>
+        <span class="kpi-value" id="pir-value">--</span>
+        <span class="kpi-sub">Infrared Sensor</span>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="main-grid">
+
+      <!-- Video Feed -->
+      <div class="card video-card">
+        <div class="card-header">
+          <span>Live Camera Feed</span>
+          <span class="badge-live">LIVE</span>
+        </div>
+        <div class="video-placeholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#4f98a3" stroke-width="1.5">
+            <path d="M15 10l4.553-2.277A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+          </svg>
+          <p>Camera stream will appear here<br><small>Connect Raspberry Pi to enable feed</small></p>
+        </div>
+      </div>
+
+      <!-- Sensor Status + Controls -->
+      <div class="side-panel">
+
+        <!-- Sensor Status -->
+        <div class="card">
+          <div class="card-header"><span>Sensor Status</span></div>
+          <ul class="sensor-list">
+            <li><span class="dot green"></span> Pi Camera Module 3 <span class="sensor-val">Active</span></li>
+            <li><span class="dot green"></span> PIR HC-SR501 <span class="sensor-val" id="pir-status">Detecting</span></li>
+            <li><span class="dot green"></span> MPU-6050 IMU <span class="sensor-val">1Hz</span></li>
+            <li><span class="dot green"></span> MAX30205 Body Temp <span class="sensor-val" id="btemp-status">--°C</span></li>
+            <li><span class="dot green"></span> BME280 Room Env <span class="sensor-val" id="rtemp-status">--°C</span></li>
+            <li><span class="dot green"></span> InfluxDB Cloud <span class="sensor-val">Connected</span></li>
+          </ul>
+        </div>
+
+        <!-- Controls -->
+        <div class="card">
+          <div class="card-header"><span>Caregiver Controls</span></div>
+          <div class="controls">
+            <button class="btn btn-primary" id="toggle-btn" onclick="toggleMonitoring()">⏹ Stop Monitoring</button>
+            <button class="btn btn-danger" onclick="triggerAlert()">🚨 Trigger Alert</button>
+          </div>
+          <div class="slider-group">
+            <label>Alert Sensitivity <span id="sensitivity-val">0.50</span></label>
+            <input type="range" min="0.1" max="0.9" step="0.05" value="0.5"
+              oninput="document.getElementById('sensitivity-val').textContent = parseFloat(this.value).toFixed(2)">
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Alert Log -->
+    <section class="card alert-card">
+      <div class="card-header">
+        <span>Recent Alerts</span>
+        <span class="badge-count" id="alert-count">0 alerts</span>
+      </div>
+      <table class="alert-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Severity</th>
+            <th>Description</th>
+            <th>Confidence</th>
+          </tr>
+        </thead>
+        <tbody id="alert-tbody">
+          <tr class="empty-row">
+            <td colspan="4">No alerts yet — system is monitoring</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
