@@ -1,3 +1,23 @@
 data/slp_dataset/
 data/custom_annotations/
-!.gitignore
+
+
+# Auto-generated files
+*.pt
+*.cache
+labels.cache
+*.stackdump
+
+# Temp/debug scripts
+testnames.py
+check_paths.py
+diagnose2.py
+
+# Dataset (too large for git — share via Google Drive/OneDrive)
+data/slp_dataset/
+data/slp_yolo/train/images/
+data/slp_yolo/val/images/
+SLP2022.zip
+
+# Training outputs
+runs/
