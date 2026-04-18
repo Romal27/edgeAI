@@ -1,133 +1,113 @@
 #!/usr/bin/env python3
 """
-STEP 2 — Convert SLP .mat annotations to YOLO .txt format
-SLP uses 14 LSP joints. YOLOv8-Pose uses 17 COCO joints.
-Maps 14 SLP joints to 17 COCO positions, pads missing joints as invisible.
+STEP 3 — Build YOLO Dataset Structure
 
-LSP 14-joint order (SLP):
-  0:R_ankle  1:R_knee   2:R_hip    3:L_hip    4:L_knee   5:L_ankle
-  6:R_wrist  7:R_elbow  8:R_shldr  9:L_shldr  10:L_elbow 11:L_wrist
-  12:Thorax  13:Head_top
+Copies label files and matching images into the standard YOLO folder layout:
 
-COCO 17-joint order (YOLOv8):
-  0:Nose     1:L_eye    2:R_eye    3:L_ear    4:R_ear
-  5:L_shldr  6:R_shldr  7:L_elbow  8:R_elbow  9:L_wrist  10:R_wrist
-  11:L_hip   12:R_hip   13:L_knee  14:R_knee  15:L_ankle 16:R_ankle
+  data/slp_yolo/
+    train/
+      images/   <- copied from danaLab/XXXXX/IR/cover/image_XXXXXX.png
+      labels/   <- copied from data/slp_yolo/labels/train/
+    val/
+      images/
+      labels/
+
+HOW TO USE:
+  1. Run step2_convert_annotations.py first to generate label files.
+  2. Update SLP_ROOT, YOLO_ROOT, and MODALITY below to match YOUR machine.
+  3. Run: python step3_build_dataset.py
 """
-import numpy as np
-import scipy.io as sio
+
+import os
+import shutil
 import logging
 from pathlib import Path
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
-log = logging.getLogger("STEP2-Convert")
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    datefmt="%H:%M:%S"
+)
+log = logging.getLogger("STEP3-Build")
 
-SLP_ROOT = Path(r"C:\Users\Thiviru\Desktop\ML\Edge AI\Coursework\data\slp_dataset\SLP\danaLab")
-OUT_ROOT = Path(r"C:\Users\Thiviru\Desktop\ML\Edge AI\Coursework\data\slp_yolo")
+# ── CONFIG — update these paths to match YOUR machine ───────────────────────
+# Windows example : r"C:\Users\YourName\Desktop\data\slp_dataset\SLP\danaLab"
+# Linux/Mac example: "/home/yourname/data/slp_dataset/SLP/danaLab"
+SLP_ROOT  = r"C:\Users\Thiviru\Desktop\ML\Edge AI\Coursework\data\slp_dataset\SLP\danaLab"
+YOLO_ROOT = r"C:\Users\Thiviru\Desktop\ML\Edge AI\Coursework\data\slp_yolo"
+MODALITY  = "IR"   # "IR" or "RGB" — which image modality to copy
+# ─────────────────────────────────────────────────────────────────────────────
 
-IMG_W, IMG_H   = 576, 1024
-COVERS         = ["uncover", "cover1", "cover2"]
-COVER_FRAMES   = 45
-TRAIN_CUTOFF   = 82   # 82 train, 20 val out of 102 total
 
-# COCO index : LSP index (None = not in SLP, pad as invisible)
-LSP_TO_COCO = {
-    0:  None,  # Nose
-    1:  None,  # L_eye
-    2:  None,  # R_eye
-    3:  None,  # L_ear
-    4:  None,  # R_ear
-    5:  9,     # L_shoulder
-    6:  8,     # R_shoulder
-    7:  10,    # L_elbow
-    8:  7,     # R_elbow
-    9:  11,    # L_wrist    ← ALERT keypoint
-    10: 6,     # R_wrist    ← ALERT keypoint
-    11: 3,     # L_hip
-    12: 2,     # R_hip
-    13: 4,     # L_knee
-    14: 1,     # R_knee
-    15: 5,     # L_ankle    ← ALERT keypoint
-    16: 0,     # R_ankle    ← ALERT keypoint
-}
+def process_split(split):
+    """Copy labels and matching images for one dataset split (train/val)."""
+    src_lbl_dir = Path(YOLO_ROOT) / "labels" / split
+    dst_lbl_dir = Path(YOLO_ROOT) / split / "labels"
+    dst_img_dir = Path(YOLO_ROOT) / split / "images"
 
-def load_mat_joints(mat_path):
-    mat = sio.loadmat(str(mat_path))
-    for key in mat:
-        if not key.startswith("_"):
-            return mat[key]
-    raise KeyError(f"No valid key in {mat_path}")
+    dst_lbl_dir.mkdir(parents=True, exist_ok=True)
+    dst_img_dir.mkdir(parents=True, exist_ok=True)
 
-def lsp_to_coco_row(lsp_frame):
-    kpts = []
-    for coco_idx in range(17):
-        lsp_idx = LSP_TO_COCO[coco_idx]
-        if lsp_idx is None:
-            kpts.append((0.0, 0.0, 0))
-        else:
-            x   = float(lsp_frame[0, lsp_idx])
-            y   = float(lsp_frame[1, lsp_idx])
-            occ = int(lsp_frame[2, lsp_idx])
-            vis = 0 if occ == 1 else 2
-            x_n = max(0.0, min(1.0, x / IMG_W))
-            y_n = max(0.0, min(1.0, y / IMG_H))
-            kpts.append((x_n, y_n, vis))
-    return kpts
-
-def write_yolo_label(label_path, kpts):
-    label_path.parent.mkdir(parents=True, exist_ok=True)
-    xs = [k[0] * IMG_W for k in kpts if k[2] > 0]
-    ys = [k[1] * IMG_H for k in kpts if k[2] > 0]
-    if not xs:
+    if not src_lbl_dir.exists():
+        log.error("Source label folder not found: %s", src_lbl_dir)
+        log.error("Run step2_convert_annotations.py first.")
         return
-    cx = (((min(xs) + max(xs)) / 2) / IMG_W)
-    cy = (((min(ys) + max(ys)) / 2) / IMG_H)
-    bw = min(1.0, ((max(xs) - min(xs)) / IMG_W) * 1.10)
-    bh = min(1.0, ((max(ys) - min(ys)) / IMG_H) * 1.10)
-    kpt_str = " ".join(f"{x:.6f} {y:.6f} {v}" for x, y, v in kpts)
-    with open(label_path, "w") as f:
-        f.write(f"0 {cx:.6f} {cy:.6f} {bw:.6f} {bh:.6f} {kpt_str}\n")
 
-def process_modality(p_dir, modality, split):
-    mat_file = p_dir / f"joints_gt_{modality}.mat"
-    if not mat_file.exists():
-        log.warning("Missing: %s", mat_file)
-        return 0
-    try:
-        joints = load_mat_joints(mat_file)
-    except Exception as e:
-        log.error("Failed to load %s: %s", mat_file, e)
-        return 0
-    written = 0
-    for cover_idx, cover in enumerate(COVERS):
-        frame_start = cover_idx * COVER_FRAMES
-        frame_end   = frame_start + COVER_FRAMES
-        img_folder  = p_dir / modality / cover
-        img_files   = sorted(img_folder.glob("*.png")) if img_folder.exists() else []
-        for local_idx, frame_idx in enumerate(range(frame_start, min(frame_end, joints.shape[2]))):
-            kpts = lsp_to_coco_row(joints[:, :, frame_idx])
-            img_name = img_files[local_idx].stem if local_idx < len(img_files) else f"frame_{frame_idx:05d}"
-            unique   = f"{p_dir.name}_{modality}_{cover}_{img_name}"
-            write_yolo_label(OUT_ROOT / "labels" / split / f"{unique}.txt", kpts)
-            written += 1
-    return written
+    label_files = sorted(src_lbl_dir.glob("*.txt"))
+    log.info("[%s] Processing %d label files ...", split, len(label_files))
+
+    moved = copied = missing = skipped = 0
+
+    for lbl_path in label_files:
+        # Filename format: 00001_IR_uncover_image_000001.txt
+        stem  = lbl_path.stem
+        parts = stem.split("_")
+
+        if len(parts) < 5:
+            log.warning("Unexpected label filename format: %s", lbl_path.name)
+            skipped += 1
+            continue
+
+        participant = parts[0]   # "00001"
+        condition   = parts[2]   # "uncover" / "cover1" / "cover2"
+        frame_num   = parts[4]   # "000001"
+
+        # Copy label file into YOLO split/labels/
+        shutil.copy2(lbl_path, dst_lbl_dir / lbl_path.name)
+        moved += 1
+
+        # Source image: danaLab/00001/IR/uncover/image_000001.png
+        src_img = Path(SLP_ROOT) / participant / MODALITY / condition / f"image_{frame_num}.png"
+        dst_img = dst_img_dir / f"{stem}.png"
+
+        if src_img.exists():
+            shutil.copy2(src_img, dst_img)
+            copied += 1
+        else:
+            log.warning("Image not found: %s", src_img)
+            missing += 1
+
+    log.info(
+        "[%s] Labels copied: %d | Images copied: %d | Missing: %d | Skipped: %d",
+        split, moved, copied, missing, skipped
+    )
+    if missing > 0:
+        log.warning("[%s] %d images missing — check MODALITY and SLP_ROOT.", split, missing)
+
 
 def run():
-    if not SLP_ROOT.exists():
+    if not Path(SLP_ROOT).exists():
         log.error("SLP_ROOT not found: %s", SLP_ROOT)
+        log.error("Please update SLP_ROOT in this script to match your machine.")
         return
-    participants = sorted([f for f in SLP_ROOT.iterdir() if f.is_dir()])
-    total = 0
-    for p in participants:
-        pid   = int(p.name)
-        split = "train" if pid <= TRAIN_CUTOFF else "val"
-        for mod in ["RGB", "IR"]:
-            n = process_modality(p, mod, split)
-            total += n
-            log.info("  %s | %s | %s → %d labels", p.name, mod, split, n)
-    log.info("=" * 55)
-    log.info("  Total label files written: %d", total)
-    log.info("  Saved to: %s", OUT_ROOT / "labels")
+
+    for split in ("train", "val"):
+        process_split(split)
+
+    log.info("=" * 60)
+    log.info("  Dataset build complete.")
+    log.info("  Next: run step4_verify_dataset.py to confirm everything looks correct.")
+
 
 if __name__ == "__main__":
     run()
