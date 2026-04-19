@@ -1,0 +1,6 @@
+python step1_cleanup.py        # 1st — cleanup (DRY_RUN = True)
+python step1_cleanup.py        # 1st — cleanup (DRY_RUN = False)
+python step2_convert_annotations.py  # 2nd — convert .mat → .txt labels
+python step3_prepare_images.py       # 3rd — organise images
+python step4_verify_dataset.py       # 4th — verify everything matches
+python step5_train_yolo.py           # 5th — train YOLOv8 + export ONNX

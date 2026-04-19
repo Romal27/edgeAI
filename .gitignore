@@ -1,4 +1,32 @@
-data/slp_dataset/
-data/custom_annotations/
-!.gitignorecerts/
-venv/
+# ── Dataset (too large for git, share via Google Drive) ──────────────────
+data/
+
+# ── Training outputs (auto-generated) ────────────────────────────────────
+runs/
+
+# ── Model weights (auto-downloaded) ──────────────────────────────────────
+*.pt
+*.onnx
+
+# ── YOLO auto-generated cache files ──────────────────────────────────────
+*.cache
+labels.cache
+
+# ── Python junk ──────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# ── Windows junk ─────────────────────────────────────────────────────────
+*.stackdump
+Thumbs.db
+desktop.ini
+
+# ── Temp/debug scripts ────────────────────────────────────────────────────
+testnames.py
+check_paths.py
+diagnose2.py
+check_label_columns.py
+run_once_create_val_split.py
+fix_label_names.py
