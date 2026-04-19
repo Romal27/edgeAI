@@ -1,6 +1,143 @@
-python step1_cleanup.py        # 1st — cleanup (DRY_RUN = True)
-python step1_cleanup.py        # 1st — cleanup (DRY_RUN = False)
-python step2_convert_annotations.py  # 2nd — convert .mat → .txt labels
-python step3_prepare_images.py       # 3rd — organise images
-python step4_verify_dataset.py       # 4th — verify everything matches
-python step5_train_yolo.py           # 5th — train YOLOv8 + export ONNX
+# Bed Egress Monitor Project Guide
+
+This file explains what each Python file does, how to run it, and what output files it creates.
+
+## 1) step1_cleanup.py
+What it does:
+•⁠  ⁠Cleans the raw SLP dataset folder.
+•⁠  ⁠Removes files and folders you do not need for training.
+•⁠  ⁠Keeps the dataset structure ready for annotation conversion.
+
+How to run:
+python step1_cleanup.py
+
+Output:
+•⁠  ⁠Usually no new major dataset files.
+•⁠  ⁠It may delete unnecessary files/folders.
+•⁠  ⁠If the script writes logs, they are only console messages.
+
+## 2) step2_convert_annotations.py
+What it does:
+•⁠  ⁠Reads SLP ⁠ .mat ⁠ joint annotation files.
+•⁠  ⁠Converts 14-joint LSP labels into YOLOv8-Pose 17-keypoint format.
+•⁠  ⁠Creates YOLO ⁠ .txt ⁠ label files.
+
+How to run:
+python step2_convert_annotations.py
+
+Output:
+•⁠  ⁠Creates label files in:
+  - ⁠ data/slp_yolo/labels/train/ ⁠
+  - ⁠ data/slp_yolo/labels/val/ ⁠
+•⁠  ⁠Each image gets a matching ⁠ .txt ⁠ file.
+
+## 3) step3_prepare_images.py
+What it does:
+•⁠  ⁠Copies and organises images into YOLO format.
+•⁠  ⁠RGB images are copied as-is.
+•⁠  ⁠IR images are converted into 3-channel BGR so YOLO can read them.
+
+How to run:
+python step3_prepare_images.py
+
+Output:
+•⁠  ⁠Creates image files in:
+  - ⁠ data/slp_yolo/images/train/ ⁠
+  - ⁠ data/slp_yolo/images/val/ ⁠
+•⁠  ⁠Images are renamed with participant / modality / cover / frame details.
+
+## 4) step3_build_dataset.py
+What it does:
+•⁠  ⁠Builds the final YOLO dataset structure.
+•⁠  ⁠Copies the label files and matching images into the standard YOLO folder layout.
+•⁠  ⁠This is the step that makes the dataset ready for verification and training.
+
+How to run:
+python step3_build_dataset.py
+
+Output:
+•⁠  ⁠Copies labels into:
+  - ⁠ data/slp_yolo/train/labels/ ⁠
+  - ⁠ data/slp_yolo/val/labels/ ⁠
+•⁠  ⁠Copies images into:
+  - ⁠ data/slp_yolo/train/images/ ⁠
+  - ⁠ data/slp_yolo/val/images/ ⁠
+
+## 5) step4_verify_dataset.py
+What it does:
+•⁠  ⁠Checks whether every image has a matching label.
+•⁠  ⁠Checks whether any label is missing its image.
+•⁠  ⁠Helps catch mistakes before training.
+
+How to run:
+python step4_verify_dataset.py
+
+Output:
+•⁠  ⁠No new dataset files are created.
+•⁠  ⁠It prints verification results in the terminal.
+•⁠  ⁠If there are mismatches, it shows warnings with examples.
+
+## 6) step5_train_yolo.py
+What it does:
+•⁠  ⁠Loads the pretrained ⁠ yolov8n-pose.pt ⁠ model.
+•⁠  ⁠Trains it on your prepared SLP dataset.
+•⁠  ⁠Saves the best trained model weights.
+
+How to run:
+python step5_train_yolo.py
+
+Output:
+•⁠  ⁠Creates training results inside:
+  - ⁠ runs/slp_pose_v1/ ⁠
+•⁠  ⁠Important output files:
+  - ⁠ runs/slp_pose_v1/weights/best.pt ⁠
+  - ⁠ runs/slp_pose_v1/weights/last.pt ⁠
+  - training plots, logs, and metrics files
+
+## 7) bed_egress_monitor_PC.py
+What it does:
+•⁠  ⁠Runs the trained pose model on your PC.
+•⁠  ⁠Shows live camera feed with skeleton overlay.
+•⁠  ⁠Lets you calibrate ankle and wrist alert thresholds.
+•⁠  ⁠Press SPACE to print threshold values to copy into the Pi version.
+
+How to run:
+python bed_egress_monitor_PC.py
+
+Output:
+•⁠  ⁠No new files are created by default.
+•⁠  ⁠It opens an OpenCV window.
+•⁠  ⁠When you press SPACE, it prints threshold values in the terminal.
+
+## 8) bed_egress_monitor_Pi.py
+What it does:
+•⁠  ⁠Runs on the Raspberry Pi.
+•⁠  ⁠Uses the calibrated threshold values from the PC version.
+•⁠  ⁠Detects bed-egress events live.
+•⁠  ⁠Triggers GPIO LED and buzzer alerts.
+
+How to run:
+python bed_egress_monitor_Pi.py
+
+Output:
+•⁠  ⁠No new files are created by default.
+•⁠  ⁠It prints live monitoring logs in the terminal.
+•⁠  ⁠It activates GPIO output for the LED and buzzer when an alert happens.
+
+## Recommended order
+1.⁠ ⁠Run ⁠ step1_cleanup.py ⁠
+2.⁠ ⁠Run ⁠ step2_convert_annotations.py ⁠
+3.⁠ ⁠Run ⁠ step3_prepare_images.py ⁠
+4.⁠ ⁠Run ⁠ step3_build_dataset.py ⁠
+5.⁠ ⁠Run ⁠ step4_verify_dataset.py ⁠
+6.⁠ ⁠Run ⁠ step5_train_yolo.py ⁠
+7.⁠ ⁠Run ⁠ bed_egress_monitor_PC.py ⁠ to calibrate thresholds
+8.⁠ ⁠Copy those values into ⁠ bed_egress_monitor_Pi.py ⁠
+9.⁠ ⁠Run ⁠ bed_egress_monitor_Pi.py ⁠ on the Raspberry Pi
+
+## Main output folders
+•⁠  ⁠⁠ data/slp_yolo/labels/ ⁠
+•⁠  ⁠⁠ data/slp_yolo/images/ ⁠
+•⁠  ⁠⁠ data/slp_yolo/train/ ⁠
+•⁠  ⁠⁠ data/slp_yolo/val/ ⁠
+•⁠  ⁠⁠ runs/slp_pose_v1/ ⁠

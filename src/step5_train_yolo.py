@@ -5,49 +5,66 @@ STEP 5 — Train YOLOv8n-Pose on the SLP Dataset
 Loads a pretrained YOLOv8n-pose model and fine-tunes it on the
 prepared SLP in-bed pose dataset.
 
-Requirements:
-  pip install ultralytics
-
 HOW TO USE:
-  1. Run steps 1-4 first to prepare the dataset.
-  2. Update BASE_DIR below to match YOUR machine.
-  3. (Optional) Adjust EPOCHS, IMGSZ, BATCH, and DEVICE as needed.
-  4. Run: python step5_train_yolo.py
+  1. Run steps 2–4 first so data/slp_yolo/train and val contain images + labels.
+  2. From repo root: python src/step5_train_yolo.py
 
-Training tips:
-  - device='cpu'  -> slow but works on any machine (safe default)
-  - device=0      -> uses GPU 0 if you have an NVIDIA GPU (much faster)
-  - imgsz=320     -> faster training; use 640 for better accuracy if GPU available
-  - batch=4       -> safe for 8GB RAM; increase to 8 or 16 if you have more memory
-  - epochs=50     -> good starting point; increase to 100+ for better results
+Paths are resolved from this file’s location (no hardcoded machine paths).
 """
 
 from pathlib import Path
+
 from ultralytics import YOLO
 
-# ── CONFIG — update BASE_DIR to match YOUR machine ──────────────────────────
-# Windows example : Path(r"C:\Users\YourName\Desktop\ML\Edge AI\Coursework")
-# Linux/Mac example: Path("/home/yourname/projects/coursework")
-BASE_DIR = Path(r"C:\Users\Thiviru\Desktop\ML\Edge AI\Coursework")
-# ─────────────────────────────────────────────────────────────────────────────
-
-DATA_DIR  = BASE_DIR / "data"
-RUNS_DIR  = BASE_DIR / "runs"
-YAML_PATH = DATA_DIR / "slp_yolo" / "slp_dataset.yaml"
+# Repo root = parent of src/
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DATASET_ROOT = REPO_ROOT / "data" / "slp_yolo"
+YAML_PATH = DATASET_ROOT / "slp_dataset.yaml"
+RUNS_DIR = REPO_ROOT / "runs"
 
 # ── Training hyperparameters ─────────────────────────────────────────────────
-EPOCHS = 50       # number of training epochs
-IMGSZ  = 320      # input image size (320 is faster; 640 is more accurate)
-BATCH  = 4        # batch size (increase if you have more RAM/VRAM)
-DEVICE = "cpu"    # "cpu" or 0 (for GPU)
+EPOCHS = 50
+IMGSZ = 320
+BATCH = 4
+DEVICE = "cpu"  # "cpu" or 0 for first CUDA GPU
 # ─────────────────────────────────────────────────────────────────────────────
 
+# COCO-17 horizontal flip pairing (Ultralytics pose)
+_FLIP_IDX = [0, 2, 1, 4, 3, 6, 5, 8, 7, 10, 9, 12, 11, 14, 13, 16, 15]
 
-def run():
-    if not YAML_PATH.exists():
-        print(f"[ERROR] Dataset YAML not found: {YAML_PATH}")
-        print("        Run steps 2-4 first to prepare the dataset.")
+
+def ensure_dataset_yaml() -> None:
+    """Write slp_dataset.yaml if missing (dataset root must contain train/ and val/)."""
+    DATASET_ROOT.mkdir(parents=True, exist_ok=True)
+    if YAML_PATH.exists():
         return
+    root = DATASET_ROOT.resolve()
+    text = f"""# YOLO pose — SLP layout (train/images + train/labels, same for val)
+path: {root}
+train: train/images
+val: val/images
+nc: 1
+names:
+  0: person
+kpt_shape: [17, 3]
+flip_idx: {_FLIP_IDX}
+"""
+    YAML_PATH.write_text(text, encoding="utf-8")
+    print(f"[INFO] Wrote default dataset YAML: {YAML_PATH}")
+
+
+def run() -> int:
+    ensure_dataset_yaml()
+
+    if not YAML_PATH.exists():
+        print(f"[ERROR] Dataset YAML missing: {YAML_PATH}")
+        return 1
+
+    train_img = DATASET_ROOT / "train" / "images"
+    if not train_img.is_dir() or not any(train_img.iterdir()):
+        print(f"[ERROR] No training images under {train_img}")
+        print("        Run: python src/step3_build_dataset.py")
+        return 1
 
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -57,28 +74,26 @@ def run():
     print(f"Epochs       : {EPOCHS} | Image size: {IMGSZ} | Batch: {BATCH}")
     print("-" * 60)
 
-    # Load pretrained YOLOv8n-Pose (downloads automatically on first run)
     model = YOLO("yolov8n-pose.pt")
 
-    # Fine-tune on SLP dataset
     model.train(
-        data=str(YAML_PATH),
+        data=str(YAML_PATH.resolve()),
         epochs=EPOCHS,
         imgsz=IMGSZ,
         batch=BATCH,
         device=DEVICE,
-        workers=0,        # keep 0 on Windows to avoid multiprocessing issues
+        workers=0,
         project=str(RUNS_DIR),
         name="slp_pose_v1",
-        exist_ok=True,    # allows resuming / overwriting previous run folder
+        exist_ok=True,
     )
 
     best_weights = RUNS_DIR / "slp_pose_v1" / "weights" / "best.pt"
     print("-" * 60)
     print("Training complete!")
     print(f"Best weights saved to: {best_weights}")
-    print("Next: run step6_evaluate.py to test the model.")
+    return 0
 
 
 if __name__ == "__main__":
-    run()
+    raise SystemExit(run())

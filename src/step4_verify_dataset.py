@@ -27,7 +27,7 @@ log = logging.getLogger("STEP4-Verify")
 # ── CONFIG — update this path to match YOUR machine ─────────────────────────
 # Windows example : r"C:\Users\YourName\Desktop\data\slp_yolo"
 # Linux/Mac example: "/home/yourname/data/slp_yolo"
-YOLO_ROOT = r"C:\Users\Thiviru\Desktop\ML\Edge AI\Coursework\data\slp_yolo"
+YOLO_ROOT = Path(r"/Users/romallokubalasuriya/EDGE_AI_DEV/edgeAI/data/slp_yolo")
 # ─────────────────────────────────────────────────────────────────────────────
 
 IMG_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".tiff"}
@@ -70,7 +70,15 @@ def check_split(split):
             log.warning("    ... and %d more.", len(orphan_images) - 3)
 
     if not orphan_labels and not orphan_images:
-        log.info("[%s] All pairs matched perfectly!", split)
+        if len(img_stems) == 0 and len(lbl_stems) == 0:
+            log.warning(
+                "[%s] No images and no labels in folders — run step2 / step3 first.",
+                split,
+            )
+        elif len(matched) == 0:
+            log.warning("[%s] No overlapping stems (0 pairs) — check filenames / paths.", split)
+        else:
+            log.info("[%s] All pairs matched perfectly!", split)
 
     return len(matched), len(orphan_labels), len(orphan_images)
 
@@ -96,7 +104,13 @@ def run():
     log.info("  TOTAL orphan images  : %d", total_orphan_img)
 
     if total_orphan_lbl == 0 and total_orphan_img == 0:
-        log.info("  Dataset is clean and ready for step5_train_yolo.py!")
+        if total_ok == 0:
+            log.warning(
+                "  No matched pairs — dataset is empty or wrong path. "
+                "Do not run step5 until train/val contain images + labels."
+            )
+        else:
+            log.info("  Dataset is clean and ready for step5_train_yolo.py!")
     else:
         log.warning("  Fix the mismatches above before starting training.")
 

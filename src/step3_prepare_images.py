@@ -36,8 +36,8 @@ log = logging.getLogger("STEP3b-Images")
 # ── CONFIG — update these paths to match YOUR machine ───────────────────────
 # Windows example : Path(r"C:\Users\YourName\Desktop\data\slp_dataset\SLP\danaLab")
 # Linux/Mac example: Path("/home/yourname/data/slp_dataset/SLP/danaLab")
-SLP_ROOT = Path(r"C:\Users\Thiviru\Desktop\ML\Edge AI\Coursework\data\slp_dataset\SLP\danaLab")
-OUT_ROOT = Path(r"C:\Users\Thiviru\Desktop\ML\Edge AI\Coursework\data\slp_yolo")
+SLP_ROOT = Path(r"/Users/romallokubalasuriya/EDGE_AI_DEV/edgeAI/data/slp_dataset/SLP/danaLab")
+OUT_ROOT = Path(r"/Users/romallokubalasuriya/EDGE_AI_DEV/edgeAI/data/slp_yolo")
 # ─────────────────────────────────────────────────────────────────────────────
 
 MODALITIES   = ["RGB", "IR"]
