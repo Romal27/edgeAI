@@ -10,7 +10,7 @@ from pathlib import Path
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
 log = logging.getLogger("STEP1-Cleanup")
 
-SLP_ROOT = Path(r"C:\Users\Thiviru\Desktop\ML\Edge AI\Coursework\data\slp_dataset\SLP\danaLab")
+SLP_ROOT = Path(r"/Users/romallokubalasuriya/EDGE_AI_DEV/edgeAI/data/slp_dataset/SLP/danaLab")
 
 DRY_RUN = False   # ← Change to False after reviewing dry-run output
 
