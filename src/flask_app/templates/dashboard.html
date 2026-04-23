@@ -31,7 +31,7 @@
     <!-- KPI Row -->
     <section class="kpi-row">
       <div class="kpi-card" id="kpi-posture">
-        <span class="kpi-label">Current Posture</span>
+        <span class="kpi-label">Posture Status</span>
         <span class="kpi-value" id="posture-value">--</span>
         <span class="kpi-sub" id="confidence-value">Confidence: --</span>
       </div>
@@ -48,7 +48,7 @@
       <div class="kpi-card">
         <span class="kpi-label">PIR Motion</span>
         <span class="kpi-value" id="pir-value">--</span>
-        <span class="kpi-sub">Infrared Sensor</span>
+        <span class="kpi-sub" id="imu-sub">IMU: -- g</span>
       </div>
     </section>
 
@@ -62,10 +62,9 @@
           <span class="badge-live">LIVE</span>
         </div>
         <div class="video-placeholder">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#4f98a3" stroke-width="1.5">
-            <path d="M15 10l4.553-2.277A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
-          </svg>
-          <p>Camera stream will appear here<br><small>Connect Raspberry Pi to enable feed</small></p>
+          <img id="video-stream" src="/video_feed" alt="Live Feed"
+               style="width:100%;border-radius:8px;"
+               onerror="this.style.display='none'">
         </div>
       </div>
 
@@ -76,12 +75,12 @@
         <div class="card">
           <div class="card-header"><span>Sensor Status</span></div>
           <ul class="sensor-list">
-            <li><span class="dot green"></span> Pi Camera Module 3 <span class="sensor-val">Active</span></li>
+            <li><span class="dot green"></span> Fisheye IR Camera <span class="sensor-val">Active</span></li>
             <li><span class="dot green"></span> PIR HC-SR501 <span class="sensor-val" id="pir-status">Detecting</span></li>
-            <li><span class="dot green"></span> MPU-6050 IMU <span class="sensor-val">1Hz</span></li>
-            <li><span class="dot green"></span> MAX30205 Body Temp <span class="sensor-val" id="btemp-status">--°C</span></li>
-            <li><span class="dot green"></span> BME280 Room Env <span class="sensor-val" id="rtemp-status">--°C</span></li>
-            <li><span class="dot green"></span> InfluxDB Cloud <span class="sensor-val">Connected</span></li>
+            <li><span class="dot green"></span> MPU-6050 IMU <span class="sensor-val" id="imu-status">-- g</span></li>
+            <li><span class="dot green"></span> DS18B20 Body Temp <span class="sensor-val" id="btemp-status">--°C</span></li>
+            <li><span class="dot green"></span> DHT22 Room Env <span class="sensor-val" id="rtemp-status">--°C</span></li>
+            <li><span class="dot green" id="aws-dot"></span> AWS IoT Core <span class="sensor-val" id="aws-status">Connecting</span></li>
           </ul>
         </div>
 
