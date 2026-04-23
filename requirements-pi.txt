@@ -1,45 +1,35 @@
 # ══════════════════════════════════════════════════════════════════
-#  Raspberry Pi 5 — Full Deployment
+#  Raspberry Pi 5 - Full Deployment
 #  Install: pip install -r requirements-pi.txt
 #
-#  Before installing, enable I2C:
-#    sudo raspi-config → Interface Options → I2C → Enable
-#  Before installing, enable Camera:
-#    sudo raspi-config → Interface Options → Camera → Enable
+#  Before installing, enable the interfaces you need:
+#    sudo raspi-config -> Interface Options -> I2C         -> Enable
+#    sudo raspi-config -> Interface Options -> 1-Wire      -> Enable  (DS18B20)
+#    sudo raspi-config -> Interface Options -> Camera      -> Enable
 # ══════════════════════════════════════════════════════════════════
 
 
-# ── AI / Vision ────────────────────────────────────────────────
-onnxruntime>=1.17.0                     # ONNX inference (model exported on PC)
-opencv-python>=4.9.0                    # Camera frame capture & preprocessing
-numpy>=1.26.0                           # Array processing
+# ── Web server ────────────────────────────────────────────────
+flask
 
+# ── AI / Vision ───────────────────────────────────────────────
+onnxruntime
+opencv-python-headless
+numpy
+scipy
 
-# ── Web / Cloud ────────────────────────────────────────────────
-flask>=3.0.0                            # Local caregiver dashboard web server
-awsiotsdk                               # AWS IoT Core MQTT connection
-boto3                                   # AWS SDK (DynamoDB writes)
+# ── Sensors ───────────────────────────────────────────────────
+adafruit-circuitpython-dht      # DHT22 (needs adafruit-blinka on Pi)
+smbus2                          # MPU-6050 raw I2C
 
+# ── GPIO ──────────────────────────────────────────────────────
+gpiozero                        # PIR + buzzer
+lgpio                           # Pi 5 backend for gpiozero
 
-# ── GPIO ───────────────────────────────────────────────────────
-gpiozero>=2.0                           # LED, buzzer, PIR digital control
-lgpio>=0.2.2.0                          # RPi 5 GPIO backend (required for gpiozero)
+# ── Camera ────────────────────────────────────────────────────
+# Install via apt instead of pip on Pi OS:
+#   sudo apt install -y python3-picamera2
+picamera2
 
-
-# ── I2C Sensors ────────────────────────────────────────────────
-smbus2>=0.4.3                           # MPU-6050 (0x68) + MLX90614 (0x5A) raw I2C
-                                        # MLX90614 replaces MAX30205 — NO extra lib needed
-                                        # read: raw * 0.02 - 273.15 = °C
-
-# ── Environment Sensor (BME280) ────────────────────────────────
-adafruit-blinka>=8.0.0                  # CircuitPython bridge for Pi
-adafruit-circuitpython-bme280>=3.2.0    # BME280 (0x76) temp + humidity + pressure
-
-# ── DHT22 (backup room sensor) ─────────────────────────────────
-adafruit-circuitpython-dht>=3.7.0       # DHT22 GPIO4 — only if BME280 unavailable
-
-
-# ── Camera ─────────────────────────────────────────────────────
-picamera2>=0.3.12                       # Fisheye CSI camera on CAM0 port
-                                        # Do NOT install via pip — use:
-                                        # sudo apt install -y python3-picamera2
+# ── Cloud ─────────────────────────────────────────────────────
+awsiotsdk                       # AWS IoT Core MQTT (device SDK v2)
