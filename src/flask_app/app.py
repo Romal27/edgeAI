@@ -60,10 +60,7 @@ except Exception:
 
 
 # ── Config ───────────────────────────────────────────────────────────────────
-MODEL_PATH = os.getenv("EDGEAI_MODEL_PATH", os.path.join(_PROJECT_ROOT, "models", "best.onnx"))
-if not os.path.isabs(MODEL_PATH):
-    MODEL_PATH = os.path.join(_PROJECT_ROOT, MODEL_PATH)
-
+MODEL_PATH = os.path.join(_PROJECT_ROOT, "models", "best.onnx")
 AWS_CLIENT_ID = os.getenv("EDGEAI_CLIENT_ID", "EdgeAI-RaspberryPi")
 FLASK_PORT = int(os.getenv("EDGEAI_FLASK_PORT", "5001"))
 BACKGROUND_LOOP_INTERVAL_S = 5.0

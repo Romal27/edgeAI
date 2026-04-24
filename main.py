@@ -24,10 +24,7 @@ import sys
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
-MODEL_PATH = os.getenv("EDGEAI_MODEL_PATH", os.path.join(PROJECT_ROOT, "models", "best.onnx"))
-if not os.path.isabs(MODEL_PATH):
-    MODEL_PATH = os.path.join(PROJECT_ROOT, MODEL_PATH)
-
+MODEL_PATH = os.path.join(PROJECT_ROOT, "models", "best.onnx")
 FLASK_PORT = int(os.getenv("EDGEAI_FLASK_PORT", "5001"))
 CERT_PATHS = [
     os.path.join(
