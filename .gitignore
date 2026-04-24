@@ -14,6 +14,7 @@ labels.cache
 
 # ── Virtual environment ────────────────────────────────────────────────────
 .venv/
+venv/
 
 # ── Python junk ──────────────────────────────────────────────────────────
 __pycache__/
@@ -25,6 +26,11 @@ __pycache__/
 *.stackdump
 Thumbs.db
 desktop.ini
+.DS_Store
+**/.DS_Store
+
+# ── IDE metadata ──────────────────────────────────────────────────────────
+.idea/
 
 # ── Temp/debug scripts ────────────────────────────────────────────────────
 testnames.py
