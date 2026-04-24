@@ -25,6 +25,7 @@ import sys
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
 MODEL_PATH = os.path.join(PROJECT_ROOT, "models", "best.onnx")
+FLASK_PORT = int(os.getenv("EDGEAI_FLASK_PORT", "5001"))
 CERT_PATHS = [
     os.path.join(
         PROJECT_ROOT,
@@ -43,7 +44,7 @@ CERT_PATHS = [
 BANNER = r"""
 ============================================================
   Edge AI Patient Monitoring - Raspberry Pi 5
-  Dashboard  : http://<pi-ip>:5000
+  Dashboard  : http://<pi-ip>:{port}
   Telemetry  : edgeai/sensors   (publish)
   Alerts     : edgeai/alerts    (publish)
   Commands   : edgeai/commands  (subscribe)
@@ -74,7 +75,7 @@ def _check_prereqs() -> bool:
 
 
 def main() -> int:
-    print(BANNER)
+    print(BANNER.format(port=FLASK_PORT))
 
     if PROJECT_ROOT not in sys.path:
         sys.path.insert(0, PROJECT_ROOT)
@@ -91,9 +92,9 @@ def main() -> int:
     # Import lazily so the sanity checks run before any hardware is touched.
     from src.flask_app.app import app, shutdown
 
-    log.info("Starting Flask server on 0.0.0.0:5000")
+    log.info("Starting Flask server on 0.0.0.0:%d", FLASK_PORT)
     try:
-        app.run(host="0.0.0.0", port=5000, threaded=True, debug=False, use_reloader=False)
+        app.run(host="0.0.0.0", port=FLASK_PORT, threaded=True, debug=False, use_reloader=False)
     except KeyboardInterrupt:
         print("\n[INFO] Ctrl+C received - shutting down gracefully...")
     except Exception as e:
