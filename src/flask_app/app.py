@@ -60,7 +60,12 @@ except Exception:
 
 
 # ── Config ───────────────────────────────────────────────────────────────────
-MODEL_PATH = os.path.join(_PROJECT_ROOT, "models", "best.onnx")
+MODEL_PATH = os.getenv("EDGEAI_MODEL_PATH", os.path.join(_PROJECT_ROOT, "models", "best.onnx"))
+if not os.path.isabs(MODEL_PATH):
+    MODEL_PATH = os.path.join(_PROJECT_ROOT, MODEL_PATH)
+
+AWS_CLIENT_ID = os.getenv("EDGEAI_CLIENT_ID", "EdgeAI-RaspberryPi")
+FLASK_PORT = int(os.getenv("EDGEAI_FLASK_PORT", "5001"))
 BACKGROUND_LOOP_INTERVAL_S = 5.0
 FRAME_WIDTH, FRAME_HEIGHT = 640, 480
 JPEG_QUALITY = 80
@@ -103,7 +108,20 @@ posture_engine = PostureEngine(
 
 alert_engine = AlertEngine(buzzer_pin=18)
 
-aws_publisher = AWSPublisher()
+aws_publisher = AWSPublisher(
+    client_id=AWS_CLIENT_ID,
+    cert_path=os.path.join(
+        _PROJECT_ROOT,
+        "certs",
+        "db20f2ac4f1cc615105c6a7d65fe75f66558ac2b99f911f289ef746bfd0cbcf6-certificate.pem.crt",
+    ),
+    key_path=os.path.join(
+        _PROJECT_ROOT,
+        "certs",
+        "db20f2ac4f1cc615105c6a7d65fe75f66558ac2b99f911f289ef746bfd0cbcf6-private.pem.key",
+    ),
+    ca_path=os.path.join(_PROJECT_ROOT, "certs", "AmazonRootCA1.pem"),
+)
 
 
 # ── Camera ───────────────────────────────────────────────────────────────────
@@ -346,6 +364,6 @@ if __name__ == "__main__":
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
     try:
-        app.run(host="0.0.0.0", port=5000, threaded=True, debug=False)
+        app.run(host="0.0.0.0", port=FLASK_PORT, threaded=True, debug=False)
     finally:
         shutdown()
