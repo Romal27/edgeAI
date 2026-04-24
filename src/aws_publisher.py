@@ -37,7 +37,7 @@ except Exception:
 
 # ── Defaults matching the project's provisioned IoT thing ────────────────────
 DEFAULT_ENDPOINT = "a3s1u7kb0b5mbc-ats.iot.ap-southeast-1.amazonaws.com"
-DEFAULT_CLIENT_ID = "rpi5-edgeai"
+DEFAULT_CLIENT_ID = "EdgeAI-RaspberryPi"
 
 DEFAULT_CERT = os.path.join(
     "certs",
