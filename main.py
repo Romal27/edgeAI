@@ -10,7 +10,8 @@ Run from the project root:
 Performs a few startup sanity checks:
   * Ensures models/best.onnx exists (hard failure - we need the model).
   * Warns if any AWS IoT cert is missing (keeps running in offline mode).
-  * Initialises logging, imports the Flask app, and serves on 0.0.0.0:5000.
+  * Initialises logging, imports the Flask app, and serves on 0.0.0.0:5001
+    (override with EDGEAI_FLASK_PORT).
   * On Ctrl+C, stops the sensor thread, cleans up the buzzer, stops the
     camera and disconnects the MQTT client.
 """
