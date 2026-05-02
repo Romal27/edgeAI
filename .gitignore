@@ -32,6 +32,10 @@ desktop.ini
 # ── IDE metadata ──────────────────────────────────────────────────────────
 .idea/
 
+# ── AWS IoT device certs (keep locally; do not commit) ───────────────────
+certs/*
+!certs/.gitkeep
+
 # ── Temp/debug scripts ────────────────────────────────────────────────────
 testnames.py
 check_paths.py
